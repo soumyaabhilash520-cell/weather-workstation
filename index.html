@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Weather Station — secure AWS monitoring and anomaly intelligence." />
+    <title>Weather Station | Intelligent AWS monitoring</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#dashboard" aria-label="Weather Station dashboard">
+        <span class="brand-icon"><i></i><i></i><i></i></span>
+        <span>Weather <b>Station</b></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="status-pill"><i></i> Supabase connected</span>
+        <button class="icon-button" id="refresh-button" type="button" title="Refresh dashboard">↻</button>
+        <button class="profile" id="sign-out-button" type="button" title="Sign out">WS</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="setup-screen" id="setup-screen">
+        <div class="setup-card">
+          <div class="overline">WEATHER STATION · SUPABASE EDITION</div>
+          <h1>A trusted signal<br />starts <em>here.</em></h1>
+          <p>Sign in to monitor automatic weather stations, safely ingest readings, and investigate anomalies from one secure workspace.</p>
+          <form id="auth-form" class="auth-form">
+            <label for="email">Work email</label>
+            <div><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required /><button type="submit">Send sign-in link <span>→</span></button></div>
+          </form>
+          <p class="form-note" id="auth-message">Passwordless sign-in via Supabase Auth. Your email is never stored in this app.</p>
+          <div class="setup-footer"><span>Built for automatic weather stations</span><span>Securely stored in Supabase</span></div>
+        </div>
+        <div class="setup-visual" aria-hidden="true">
+          <div class="sky-grid"></div><div class="map-ring ring-a"></div><div class="map-ring ring-b"></div><div class="map-ring ring-c"></div>
+          <div class="weather-orb"><span>⌁</span><b>AWS-014</b><small>ONLINE</small></div>
+          <div class="visual-card temp-card"><small>TEMPERATURE</small><b>24.8°</b><i>Healthy</i><svg viewBox="0 0 160 45" preserveAspectRatio="none"><path d="M0 37 C10 34 17 28 27 32 S46 42 58 29 S71 15 83 22 S101 32 113 19 S133 28 160 5" /></svg></div>
+          <div class="visual-card alert-card"><span>✦</span><div><b>Pattern shift detected</b><small>Humidity · 98.4% confidence</small></div></div>
+          <span class="coordinate coord-one">18.5204° N</span><span class="coordinate coord-two">73.8567° E</span>
+        </div>
+      </section>
+
+      <section class="app-shell hidden" id="dashboard">
+        <aside class="sidebar">
+          <a class="brand sidebar-brand" href="#dashboard"><span class="brand-icon"><i></i><i></i><i></i></span><span>Weather <b>Station</b></span></a>
+          <nav class="side-nav" aria-label="Dashboard sections">
+            <a class="active" href="#dashboard"><span>⌂</span> Overview</a>
+            <a href="#stations"><span>⌁</span> Stations</a>
+            <a href="#anomalies"><span>✦</span> Anomalies <b id="anomaly-count">0</b></a>
+            <a href="#readings"><span>⌇</span> Readings</a>
+          </nav>
+          <div class="sidebar-bottom"><span class="small-label">DATA PLATFORM</span><b><i></i> Supabase</b><small>RLS protected</small></div>
+        </aside>
+
+        <div class="app-content">
+          <section class="dash-header">
+            <div><span class="overline">NETWORK OVERVIEW</span><h1>Good morning<span class="user-name"></span>.</h1><p>Your network is calm. Here’s what needs your attention.</p></div>
+            <button class="primary-button" type="button" id="add-station-button">+ Add a station</button>
+          </section>
+
+          <section class="metric-grid" aria-label="Network metrics">
+            <article><span>NETWORK HEALTH</span><b id="network-health">—<small>%</small></b><p><i class="up">↑</i> <span id="health-detail">Waiting for readings</span></p></article>
+            <article><span>ACTIVE ANOMALIES</span><b id="active-anomalies">—</b><p><i class="neutral">•</i> <span id="anomaly-detail">No data loaded</span></p></article>
+            <article><span>STATIONS ONLINE</span><b id="online-stations">—<small id="station-total"> / —</small></b><p><i class="up">↑</i> <span id="station-detail">Add your first station</span></p></article>
+            <article><span>READINGS · 24H</span><b id="readings-today">—</b><p><i class="up">↑</i> Stored in Supabase</p></article>
+          </section>
+
+          <section class="grid-main">
+            <article class="panel activity-panel" id="readings">
+              <div class="panel-head"><div><span class="overline">OBSERVATION FLOW</span><h2>Network activity</h2></div><select id="chart-station" aria-label="Filter activity by station"><option value="all">All stations</option></select></div>
+              <div class="chart-legend"><span><i class="blue-dot"></i> Readings received</span><span><i class="green-dot"></i> Within baseline</span></div>
+              <div class="activity-chart" id="activity-chart" aria-label="Reading activity chart"></div>
+              <div class="chart-times"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>NOW</span></div>
+            </article>
+            <article class="panel health-panel">
+              <div class="panel-head"><div><span class="overline">SYSTEM STATUS</span><h2>Signal health</h2></div><span class="signal-indicator"><i></i> Live</span></div>
+              <div class="health-dial"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="58"/><circle class="dial-value" cx="70" cy="70" r="58"/></svg><div><b id="dial-value">—</b><span>HEALTH SCORE</span></div></div>
+              <div class="health-breakdown"><div><span>Stable readings</span><b id="stable-readings">—</b></div><div><span>Needs review</span><b id="review-count">—</b></div></div>
+            </article>
+          </section>
+
+          <section class="panel stations-panel" id="stations">
+            <div class="panel-head"><div><span class="overline">YOUR NETWORK</span><h2>Automatic weather stations</h2></div><button class="text-button" type="button" id="open-reading-button">Log a reading <span>→</span></button></div>
+            <div class="station-table" id="station-table"><div class="empty-state">No stations yet. Add one to begin collecting weather data.</div></div>
+          </section>
+
+          <section class="panel anomaly-panel" id="anomalies">
+            <div class="panel-head"><div><span class="overline">INTELLIGENCE QUEUE</span><h2>Needs attention</h2></div><button class="text-button" type="button" id="show-all-anomalies">View all <span>→</span></button></div>
+            <div id="anomaly-list"><div class="empty-state">No active anomalies. Your station signals look healthy.</div></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="station-dialog">
+      <form method="dialog" id="station-form">
+        <div class="dialog-head"><div><span class="overline">NETWORK SETUP</span><h2>Add a weather station</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div>
+        <div class="form-grid"><label>Station code<input name="station_code" placeholder="AWS-001" required maxlength="48" /></label><label>Display name<input name="display_name" placeholder="North field station" required maxlength="120" /></label><label>Latitude<input name="latitude" placeholder="18.5204" type="number" step="0.00001" min="-90" max="90" /></label><label>Longitude<input name="longitude" placeholder="73.8567" type="number" step="0.00001" min="-180" max="180" /></label><label>Elevation (m)<input name="elevation_m" placeholder="560" type="number" step="0.1" min="-500" max="10000" /></label><label>Timezone<input name="timezone" value="UTC" maxlength="64" /></label></div>
+        <p class="form-error" id="station-error"></p><button class="primary-button full-button" type="submit">Add secure station <span>→</span></button>
+      </form>
+    </dialog>
+
+    <dialog id="reading-dialog">
+      <form method="dialog" id="reading-form">
+        <div class="dialog-head"><div><span class="overline">AWS INGESTION</span><h2>Log a weather reading</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div>
+        <label>Station<select name="station_id" id="reading-station" required></select></label>
+        <div class="form-grid reading-grid"><label>Observed at<input name="observed_at" type="datetime-local" required /></label><label>Temperature °C<input name="temperature_c" type="number" step="0.1" required /></label><label>Humidity %<input name="humidity_pct" type="number" step="0.1" min="0" max="100" /></label><label>Wind km/h<input name="wind_speed_kmh" type="number" step="0.1" min="0" /></label><label>Pressure hPa<input name="pressure_hpa" type="number" step="0.1" min="300" max="1200" /></label><label>Rainfall mm<input name="rainfall_mm" type="number" step="0.1" min="0" /></label></div>
+        <p class="form-note">The Supabase Edge Function validates this reading, stores it, and opens an anomaly when its temperature falls outside the learned baseline.</p><p class="form-error" id="reading-error"></p><button class="primary-button full-button" type="submit">Validate & store reading <span>→</span></button>
+      </form>
+    </dialog>
+
+    <template id="station-row-template"><div class="station-row"><div class="station-name"><span class="station-marker"></span><div><b></b><small></small></div></div><span class="station-location"></span><span class="station-last-reading"></span><span class="station-status"></span></div></template>
+    <template id="anomaly-row-template"><div class="anomaly-row"><span class="severity-icon">!</span><div><b></b><small></small></div><span class="anomaly-confidence"></span><button type="button" class="ack-button">Acknowledge</button></div></template>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
+
